@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/genie", tags=["Genie"])
 security = HTTPBearer()
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MCP_URL = os.getenv("TWIGGY_MCP_URL", "http://127.0.0.1:8000/mcp")
 
 

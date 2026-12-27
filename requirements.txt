@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+pydantic
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt
+httpx
+mcp
+google-genai
+python-dotenv
+python-multipart

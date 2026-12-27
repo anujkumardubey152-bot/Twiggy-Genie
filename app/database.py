@@ -7,10 +7,13 @@ DATABASE_URL = os.getenv(
     "sqlite:////content/drive/MyDrive/Twiggy_Genie/twiggy_dev.db"
 )
 
-# Render may provide postgres://; SQLAlchemy requires postgresql://
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace(
-        "postgres://", "postgresql://", 1
+        "postgres://", "postgresql+psycopg2://", 1
+    )
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://", "postgresql+psycopg2://", 1
     )
 
 connect_args = {}

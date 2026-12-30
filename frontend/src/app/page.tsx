@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import GoogleSignInButton from "./GoogleSignInButton";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
@@ -14,6 +15,68 @@ type Message = {
 };
 
 type Screen = "home" | "login" | "signup" | "app";
+
+type FoodItem = {
+  id: string;
+  name: string;
+  restaurant: string;
+  price: number;
+  rating?: number;
+  image: string;
+};
+
+function foodImage(name: string) {
+  const value = name.toLowerCase();
+  if (value.includes("pizza")) return "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&auto=format&fit=crop";
+  if (value.includes("burger")) return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&auto=format&fit=crop";
+  if (value.includes("biryani") || value.includes("rice") || value.includes("pulao")) return "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop";
+  if (value.includes("noodle") || value.includes("pasta") || value.includes("chowmein")) return "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=900&auto=format&fit=crop";
+  if (value.includes("sandwich") || value.includes("wrap")) return "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=900&auto=format&fit=crop";
+  return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&auto=format&fit=crop";
+}
+
+function extractFoodItems(results: any[] = []): FoodItem[] {
+  const found: FoodItem[] = [];
+  const addDish = (dish: any, restaurant: string, restaurantRating?: number) => {
+    if (!dish || !dish.name || dish.price === undefined) return;
+    const name = String(dish.name);
+    const image = dish.image_url || dish.image || dish.photo_url;
+    found.push({
+      id: String(dish.id || dish.dish_id || name + restaurant),
+      name,
+      restaurant,
+      price: Number(dish.price),
+      rating: Number(dish.rating || restaurantRating) || undefined,
+      image: typeof image === "string" && (image.startsWith("https://") || image.startsWith("http://")) ? image : foodImage(name),
+    });
+  };
+  const visit = (value: any, parentRestaurant = "Restaurant") => {
+    if (!value) return;
+    if (typeof value === "string") {
+      try { visit(JSON.parse(value), parentRestaurant); } catch { /* Ignore plain text MCP output. */ }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach((entry) => visit(entry, parentRestaurant));
+      return;
+    }
+    if (typeof value !== "object") return;
+    const restaurant = String(value.restaurant?.name || value.restaurant_name || parentRestaurant);
+    if (Array.isArray(value.dishes)) {
+      value.dishes.forEach((dish: any) => addDish(dish, restaurant, value.restaurant?.rating));
+    }
+    if (Array.isArray(value.restaurants)) {
+      value.restaurants.forEach((entry: any) => {
+        if (entry.recommended_dish) addDish(entry.recommended_dish, String(entry.name || "Restaurant"), entry.rating);
+      });
+    }
+    if (value.name && value.price !== undefined) addDish(value, parentRestaurant);
+    if (value.structuredContent) visit(value.structuredContent, restaurant);
+    if (value.result) visit(value.result, restaurant);
+  };
+  results.forEach((entry) => visit(entry?.data));
+  return found.filter((item, index, all) => all.findIndex((candidate) => candidate.id === item.id) === index);
+}
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -31,6 +94,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [cart, setCart] = useState<any>(null);
   const [tools, setTools] = useState<string[]>([]);
+  const [foodItems, setFoodItems] = useState<FoodItem[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -77,6 +141,7 @@ export default function Home() {
     setMessages([]);
     setCart(null);
     setTools([]);
+    setFoodItems([]);
     setError("");
     setScreen("app");
   }
@@ -122,6 +187,27 @@ export default function Home() {
       enterApp(data.token);
     } catch (err: any) {
       setError(err.message || "Login failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleGoogleCredential(credential: string) {
+    if (loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const data = await apiPost("/api/auth/google", {
+        credential,
+        city,
+        diet,
+        allergens: allergens.split(",").map((item) => item.trim()).filter(Boolean),
+        budget: Number(budget) || 500,
+        address: address.trim() || null,
+      });
+      enterApp(data.token);
+    } catch (err: any) {
+      setError(err.message || "Google sign-in failed.");
     } finally {
       setLoading(false);
     }
@@ -208,6 +294,7 @@ export default function Home() {
       ]);
 
       setTools(data.tool_calls || []);
+      setFoodItems(extractFoodItems(data.tool_results || []));
       await refreshCart();
     } catch (err: any) {
       setError(err.message || "Chat request failed.");
@@ -222,6 +309,7 @@ export default function Home() {
     setMessages([]);
     setCart(null);
     setTools([]);
+    setFoodItems([]);
     setPassword("");
     setScreen("home");
   }
@@ -500,6 +588,15 @@ export default function Home() {
               </button>
             </form>
 
+            <div className="my-6">
+              <div className="mb-4 flex items-center gap-3 text-xs text-gray-500">
+                <span className="h-px flex-1 bg-white/10" />
+                OR CONTINUE WITH GOOGLE
+                <span className="h-px flex-1 bg-white/10" />
+              </div>
+              <GoogleSignInButton onCredential={handleGoogleCredential} onError={setError} />
+            </div>
+
             <p className="mt-6 text-center text-sm text-gray-400">
               {screen === "login"
                 ? "New to Twiggy?"
@@ -580,6 +677,24 @@ export default function Home() {
                       </button>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {foodItems.length > 0 && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {foodItems.map((item) => (
+                    <article key={item.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#253125]">
+                      <img src={item.image} alt={item.name} loading="lazy" className="h-44 w-full object-cover" />
+                      <div className="p-4">
+                        <h3 className="font-bold text-white">{item.name}</h3>
+                        <p className="mt-1 text-sm text-gray-400">{item.restaurant}</p>
+                        <div className="mt-3 flex items-center justify-between">
+                          <span className="font-bold text-[#b5df87]">₹{item.price}</span>
+                          {item.rating ? <span className="text-sm text-yellow-400">★ {item.rating.toFixed(1)}</span> : null}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
                 </div>
               )}
 

@@ -127,6 +127,7 @@ Rules:
 """
 
                     activity = []
+                    tool_results = []
                     final_text = ""
 
                     for iteration in range(8):
@@ -179,6 +180,8 @@ Rules:
                                     if hasattr(block, "text")
                                 ]
 
+                            tool_results.append({"name": name, "data": tool_output})
+
                             contents.append(
                                 types.Content(
                                     role="user",
@@ -201,7 +204,8 @@ Rules:
 
                     return {
                         "response": final_text,
-                        "tool_calls": activity
+                        "tool_calls": activity,
+                        "tool_results": tool_results
                     }
 
     except Exception as exc:

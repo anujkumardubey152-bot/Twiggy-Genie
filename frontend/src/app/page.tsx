@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import GoogleSignInButton from "./GoogleSignInButton";
 
 const API_URL = (
@@ -107,6 +107,9 @@ export default function Home() {
 
   const [token, setToken] = useState("");
   const [message, setMessage] = useState("");
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceLanguage, setVoiceLanguage] = useState("en-IN");
+  const recognitionRef = useRef<any>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [cart, setCart] = useState<any>(null);
   const [tools, setTools] = useState<string[]>([]);
@@ -273,6 +276,61 @@ export default function Home() {
     } catch {
       // Cart can be refreshed again later.
     }
+  }
+
+  function startVoiceInput() {
+    if (typeof window === "undefined") return;
+
+    if (voiceListening) {
+      recognitionRef.current?.stop();
+      setVoiceListening(false);
+      return;
+    }
+
+    const SpeechRecognition =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setError("Voice input is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = voiceLanguage;
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onstart = () => {
+      setVoiceListening(true);
+      setError("");
+    };
+    recognition.onresult = (event: any) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (transcript) setMessage(transcript);
+    };
+    recognition.onerror = (event: any) => {
+      setError(
+        event.error === "not-allowed"
+          ? "Microphone permission was blocked. Allow microphone access in your browser."
+          : "I couldn't hear that clearly. Please try again."
+      );
+    };
+    recognition.onend = () => setVoiceListening(false);
+    recognitionRef.current = recognition;
+    recognition.start();
+  }
+
+  function speakReply(text: string) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setError("Read aloud is not supported in this browser.");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = voiceLanguage;
+    utterance.rate = 1;
+    window.speechSynthesis.speak(utterance);
   }
 
   async function sendMessage() {
@@ -709,7 +767,17 @@ export default function Home() {
                   <p className="mb-2 text-xs font-bold opacity-70">
                     {item.role === "user" ? "You" : "Twiggy Genie"}
                   </p>
-                  {item.content}
+                  <p>{item.content}</p>
+                  {item.role === "assistant" && (
+                    <button
+                      type="button"
+                      onClick={() => speakReply(item.content)}
+                      className="mt-3 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#b5df87] hover:bg-white/5"
+                      title="Read Twiggy's reply aloud"
+                    >
+                      🔊 Read aloud
+                    </button>
+                  )}
                 </div>
               ))}
 
@@ -726,7 +794,26 @@ export default function Home() {
               </p>
             )}
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <select
+                value={voiceLanguage}
+                onChange={(e) => setVoiceLanguage(e.target.value)}
+                aria-label="Voice language"
+                className="rounded-xl border border-white/10 bg-[#101710] px-2 text-sm text-white outline-none focus:border-green-500"
+              >
+                <option value="en-IN">English</option>
+                <option value="hi-IN">हिन्दी</option>
+              </select>
+              <button
+                type="button"
+                onClick={startVoiceInput}
+                disabled={loading}
+                className={`rounded-xl border px-4 font-semibold disabled:opacity-50 ${voiceListening ? "border-red-400 bg-red-500/15 text-red-300" : "border-white/15 text-[#b5df87] hover:bg-white/5"}`}
+                title={voiceListening ? "Stop voice input" : "Speak your food request"}
+                aria-label={voiceListening ? "Stop voice input" : "Start voice input"}
+              >
+                {voiceListening ? "■ Stop" : "🎙️ Voice"}
+              </button>
               <input
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -744,9 +831,6 @@ export default function Home() {
                 Send
               </button>
             </div>
-          </div>
-
-          <aside className="space-y-5">
             <div className="rounded-2xl border border-white/10 bg-[#192319] p-5">
               <h3 className="mb-3 font-bold">🛒 Live Cart</h3>
               {!cart ? (

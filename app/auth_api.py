@@ -1,4 +1,9 @@
+import os
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from google.auth.transport.requests import Request as GoogleRequest
+from google.oauth2 import id_token
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -121,3 +126,36 @@ def get_profile(user: User = Depends(get_current_user)):
         "default_budget": user.default_budget,
         "address": user.address
     }
+
+
+class GoogleLoginRequest(BaseModel):
+    credential: str = Field(min_length=1)
+    city: str = "Bengaluru"
+    diet: str = "veg"
+    allergens: list[str] = Field(default_factory=list)
+    budget: int = Field(default=500, gt=0)
+    address: str | None = None
+
+
+@router.post("/api/auth/google")
+def google_login(request: GoogleLoginRequest, db: Session = Depends(get_db)):
+    client_id = os.getenv("GOOGLE_CLIENT_ID")
+    if not client_id:
+        raise HTTPException(500, "Google sign-in is not configured on the server.")
+    try:
+        identity = id_token.verify_oauth2_token(request.credential, GoogleRequest(), client_id)
+    except ValueError:
+        raise HTTPException(401, "Google sign-in token is invalid or expired.")
+    email = str(identity.get("email", "")).strip().lower()
+    if not email or identity.get("email_verified") is not True:
+        raise HTTPException(401, "Google must provide a verified email address.")
+    user = db.query(User).filter(User.email == email).first()
+    if user is None:
+        diet = request.diet.lower().strip()
+        if diet not in {"veg", "jain", "eggetarian", "nonveg"}:
+            raise HTTPException(422, "Unsupported food preference.")
+        user = User(email=email, password_hash=None, city=request.city.strip() or "Bengaluru", diet=diet, allergens=request.allergens, default_budget=request.budget, address=request.address)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    return {"token": create_user_token(user), "user": {"id": user.id, "email": user.email, "city": user.city, "diet": user.diet, "allergens": user.allergens, "default_budget": user.default_budget}}

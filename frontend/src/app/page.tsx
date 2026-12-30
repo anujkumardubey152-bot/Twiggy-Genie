@@ -27,12 +27,28 @@ type FoodItem = {
 
 function foodImage(name: string) {
   const value = name.toLowerCase();
+  const commons = (filename: string) =>
+    `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=900`;
+
+  // Dish-specific photographs sourced from Wikimedia Commons.
+  if (value.includes("peanut chikki")) return commons("Peanut chikki, a popular foodstuff of jaggery and peanut is available commercially all over India.jpg");
+  if (value.includes("dosa")) return commons("Mysore Masala Dosa.jpg");
+  if (value.includes("schezwan")) return commons("Fried rice schezwan style.jpg");
+  if (value.includes("jeera rice")) return commons("Jeera_rice.jpg");
+  if (value.includes("manchurian")) return commons("Manchurian.jpg");
+  if (value.includes("bhel")) return commons("Bhel Puri.jpg");
+  if (value.includes("dal makhani")) return commons("Dal-Makhani.jpg");
+  if (value.includes("gulab jamun")) return commons("Gulabjamuns.jpg");
+  if (value.includes("chole bhature")) return commons("CHOLE BHATURE.JPG");
+  if (value.includes("dabeli")) return commons("Dabeli-rajasthan-1.jpg");
+  if (value.includes("chilli paneer") || value.includes("chili paneer")) return commons("Chili paneer.jpg");
+  if (value.includes("rasmalai")) return commons("Rasmalai- Indian dessert.JPG");
   if (value.includes("pizza")) return "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=900&auto=format&fit=crop";
   if (value.includes("burger")) return "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900&auto=format&fit=crop";
-  if (value.includes("biryani") || value.includes("rice") || value.includes("pulao")) return "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop";
+  if (value.includes("biryani") || value.includes("pulao")) return "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=900&auto=format&fit=crop";
   if (value.includes("noodle") || value.includes("pasta") || value.includes("chowmein")) return "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=900&auto=format&fit=crop";
   if (value.includes("sandwich") || value.includes("wrap")) return "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=900&auto=format&fit=crop";
-  return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&auto=format&fit=crop";
+  return "";
 }
 
 function extractFoodItems(results: any[] = []): FoodItem[] {
@@ -680,24 +696,6 @@ export default function Home() {
                 </div>
               )}
 
-              {foodItems.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {foodItems.map((item) => (
-                    <article key={item.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#253125]">
-                      <img src={item.image} alt={item.name} loading="lazy" className="h-44 w-full object-cover" />
-                      <div className="p-4">
-                        <h3 className="font-bold text-white">{item.name}</h3>
-                        <p className="mt-1 text-sm text-gray-400">{item.restaurant}</p>
-                        <div className="mt-3 flex items-center justify-between">
-                          <span className="font-bold text-[#b5df87]">₹{item.price}</span>
-                          {item.rating ? <span className="text-sm text-yellow-400">★ {item.rating.toFixed(1)}</span> : null}
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-
               {messages.map((item, index) => (
                 <div
                   key={index}
@@ -799,6 +797,47 @@ export default function Home() {
             </div>
           </aside>
         </section>
+
+        {foodItems.length > 0 && (
+          <section className="mx-auto max-w-7xl px-5 pb-12">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#a5d66d]">Explore the menu</p>
+                <h2 className="mt-1 text-2xl font-bold text-white">Dishes found by Twiggy</h2>
+                <p className="mt-1 text-sm text-gray-400">All dishes returned by your restaurant and menu search.</p>
+              </div>
+              <span className="rounded-full border border-white/10 px-3 py-1 text-sm text-gray-300">{foodItems.length} dishes</span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {foodItems.map((item) => (
+                <article key={item.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#192319] transition hover:-translate-y-1 hover:border-green-500/40">
+                  <div className="relative h-48 bg-[#253125]">
+                    <div className="absolute inset-0 flex items-center justify-center text-5xl">🍽️</div>
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={(event) => event.currentTarget.remove()}
+                        className="relative z-10 h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-bold text-white">{item.name}</h3>
+                    <p className="mt-1 text-sm text-gray-400">{item.restaurant}</p>
+                    <div className="mt-3 flex items-center justify-between">
+                      <span className="font-bold text-[#b5df87]">₹{item.price}</span>
+                      {item.rating ? <span className="text-sm text-yellow-400">★ {item.rating.toFixed(1)}</span> : null}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
       )}
 
       <footer className="border-t border-white/10 px-6 py-6 text-center text-xs text-gray-500">

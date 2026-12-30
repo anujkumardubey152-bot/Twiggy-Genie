@@ -650,6 +650,7 @@ export default function Home() {
       )}
 
       {screen === "app" && (
+        <>
         <section className="mx-auto grid max-w-7xl gap-6 p-5 lg:grid-cols-[1fr_330px]">
           <div className="rounded-3xl border border-white/10 bg-[#192319] p-6">
             <div className="mb-6 flex items-center justify-between border-b border-white/10 pb-5">
@@ -838,6 +839,7 @@ export default function Home() {
             </div>
           </section>
         )}
+        </>
       )}
 
       <footer className="border-t border-white/10 px-6 py-6 text-center text-xs text-gray-500">

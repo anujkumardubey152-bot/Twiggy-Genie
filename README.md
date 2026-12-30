@@ -1,13 +1,13 @@
 # 🌿 Twiggy Genie
-### Your AI-Powered Food Discovery & Ordering Assistant
+### AI-Powered Conversational Food Discovery & Ordering Assistant
 
 <p align="center">
-  <strong>Discover food. Talk naturally. Order intelligently.</strong>
+  <strong>Discover food. Talk naturally. Explore menus. Order intelligently.</strong>
 </p>
 
 <p align="center">
   <a href="https://twiggy-genie-z6dq.vercel.app/">
-    <img src="https://img.shields.io/badge/🚀_Live_Demo-Try_Twiggy_Genie-8BC34A?style=for-the-badge" alt="Live Demo"/>
+    <img src="https://img.shields.io/badge/🚀_LIVE_DEMO-Try_Twiggy_Genie-8BC34A?style=for-the-badge" alt="Live Demo"/>
   </a>
   <a href="https://github.com/anujkumardubey152-bot/Twiggy-Genie">
     <img src="https://img.shields.io/badge/GitHub-Source_Code-181717?style=for-the-badge&logo=github" alt="GitHub"/>
@@ -17,187 +17,239 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-FastAPI-3776AB?style=flat-square&logo=python&logoColor=white"/>
   <img src="https://img.shields.io/badge/AI-Google_Gemini-4285F4?style=flat-square&logo=google"/>
-  <img src="https://img.shields.io/badge/Protocol-MCP-8BC34A?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Protocol-MCP-7C3AED?style=flat-square"/>
   <img src="https://img.shields.io/badge/Frontend-Next.js-black?style=flat-square&logo=next.js"/>
   <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat-square&logo=postgresql"/>
+  <img src="https://img.shields.io/badge/Deployment-Vercel_%7C_Render-111111?style=flat-square"/>
 </p>
 
 ---
 
-## ✨ What is Twiggy Genie?
+## 🚀 Live Application
 
-**Twiggy Genie** is an AI-powered food discovery and ordering assistant that connects conversational AI with real backend operations through the **Model Context Protocol (MCP)**.
+**[🌿 Experience Twiggy Genie](https://twiggy-genie-z6dq.vercel.app/)**
 
-Instead of manually browsing restaurants, applying filters, and navigating menus, users can simply tell Twiggy what they want.
+Explore food discovery and conversational ordering through the live application. Guest demo access is available, with account-based access also supported.
 
-For example:
+---
+
+## 💡 What is Twiggy Genie?
+
+**Twiggy Genie** is an AI-powered conversational food discovery and ordering assistant built to make food exploration and ordering more natural, intelligent, and accessible.
+
+Instead of manually searching through restaurants, applying filters, and browsing multiple menus, users can simply describe what they want in everyday language.
+
+Twiggy Genie combines **Google Gemini, Model Context Protocol (MCP), FastAPI, and Next.js** to transform natural-language requests into structured application operations.
+
+### Example conversations
 
 - "Find vegetarian restaurants in Bengaluru under ₹500."
-- "Show me popular dishes near me."
-- "Find Jain-friendly food without peanuts."
-- "Add two paneer dishes to my cart."
+- "Show me Jain-friendly dishes without peanuts."
+- "Find restaurants with highly rated paneer dishes."
+- "Add two dishes to my cart."
+- "Show my cart and calculate the total."
 - "Preview my order before confirming it."
 - "Track my order."
 
-Twiggy Genie uses Google Gemini to understand natural-language requests and select the appropriate tools to perform the requested operations.
+**Core idea:** Move beyond an AI chatbot that only generates text and build an assistant that can interact with real application workflows through structured tools.
 
-**The goal:** Make food discovery and ordering more conversational, accessible, and intelligent.
+---
 
-## 🚀 Try the Live Application
+## ✨ Key Features
 
-**[🌿 Open Twiggy Genie](https://twiggy-genie-z6dq.vercel.app/)**
+### 🤖 1. Gemini-Powered Conversational AI
 
-Visitors can explore the application through the guest demo without creating an account. Account registration and login are also available.
-
-## 🎯 Key Features
-
-### 🤖 Conversational AI
-- Natural-language food discovery.
-- Gemini-powered intent understanding.
+- Natural-language understanding.
 - Context-aware conversational interaction.
-- AI-driven selection of backend tools.
+- AI-powered intent interpretation.
+- Intelligent tool selection.
+- Structured backend tool execution.
+- Natural-language responses based on tool results.
 
-### 🍽️ Restaurant & Menu Discovery
-- Search restaurants by city and preferences.
-- Filter by cuisine, food type, budget, and rating.
-- Explore restaurant menus and dishes.
-- Support for vegetarian, Jain, eggetarian, and non-vegetarian preferences.
+### 🍽️ 2. Smart Restaurant & Food Discovery
 
-### 🛒 Smart Cart Management
-- Add dishes to a cart.
+- Restaurant search by city.
+- Cuisine-based discovery.
+- Budget and rating filters.
+- Vegetarian, Jain, eggetarian, and non-vegetarian preferences.
+- Restaurant menu exploration.
+- Dish recommendations and food imagery.
+
+### 🎙️ 3. Voice Interaction
+
+- Browser-based speech recognition.
+- Voice input support.
+- English (India) and Hindi (India) language options.
+- Text-to-speech responses.
+- Hands-free conversational experience where supported by the browser.
+
+### 🔐 4. Authentication
+
+- Guest demo access.
+- Account registration.
+- Email/password login.
+- Google sign-in integration.
+- JWT-based authentication.
+- User-specific application data.
+
+Google sign-in requires the appropriate OAuth client configuration.
+
+### 🛒 5. Smart Cart Management
+
+- Add dishes to cart.
+- Manage quantities.
 - View cart contents.
-- Maintain user-specific cart data.
-- Preview order details before confirmation.
+- User-specific cart management.
+- Cart validation before ordering.
 
-### 📦 Order Management
-- Place orders after valid confirmation.
-- Track order status.
-- Cancel eligible orders.
-- Simulate the order lifecycle.
+### 📦 6. Intelligent Order Management
 
-Supported order statuses:
+- Order preview before placement.
+- Explicit user confirmation.
+- Order confirmation ID.
+- Order status tracking.
+- Eligible order cancellation.
+- Simulated order lifecycle.
+
+Supported status flow:
 
 `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED`
 
-### 🔐 Authentication & Safety
-- JWT-based user authentication.
-- Guest demo access.
-- User-specific carts and orders.
-- Dietary preference and allergen validation.
-- Expiring order confirmation IDs.
-- Protection against placing orders with an invalid or outdated preview.
+### 🛡️ 7. Backend-Enforced Safety
+
+- User ownership validation.
+- Dietary restriction checks.
+- Allergen validation.
+- Single-use order confirmation IDs.
+- Confirmation expiry.
+- Cart fingerprint validation.
 - Additional acknowledgement for orders above ₹2,000.
 
-### 🔌 MCP Integration
-Twiggy Genie exposes eight structured backend tools through a remote Streamable HTTP MCP server.
-
-This separates AI reasoning from commerce operations and makes the backend capabilities available to compatible MCP clients.
+Business rules are enforced by backend logic rather than relying exclusively on AI-generated responses.
 
 ---
 
 ## 🧠 System Architecture
 
-Twiggy Genie is organized into four main layers:
-
-1. **Frontend:** Next.js and React provide the user-facing chat experience.
-2. **AI Layer:** Google Gemini interprets messages and selects tools.
-3. **MCP Layer:** The MCP server exposes structured commerce operations.
-4. **Commerce Layer:** FastAPI and PostgreSQL handle business logic and persistent data.
+Twiggy Genie follows a layered architecture that separates the user interface, AI reasoning, tool execution, and commerce operations.
 
 ### Architecture Diagram
 
 ```mermaid
 flowchart TD
-    U["User"]
-    F["Next.js Frontend"]
-    G["Genie API"]
-    AI["Google Gemini"]
-    MCP["MCP Server"]
-    API["FastAPI Commerce API"]
-    DB[("PostgreSQL Database")]
+    U[User]
+    FE[Next.js Frontend]
+    API[FastAPI Backend]
+    AUTH[Authentication Layer]
+    GENIE[Genie API]
+    GEMINI[Google Gemini]
+    CLIENT[MCP Client]
+    MCP[MCP Server]
+    TOOLS[Commerce Tools]
+    DB[(PostgreSQL)]
 
-    U --> F
-    F --> G
-    G <--> AI
-    G <--> MCP
-    MCP --> API
-    API <--> DB
-    G --> F
-    F --> U
+    U <--> FE
+    FE <--> API
+    API --> AUTH
+    API --> GENIE
+    GENIE <--> GEMINI
+    GENIE <--> CLIENT
+    CLIENT <--> MCP
+    MCP --> TOOLS
+    TOOLS <--> DB
 ```
 
-### Example: Restaurant Search Workflow
+### How It Works
 
-When a user asks:
-
-"Find vegetarian restaurants in Bengaluru under ₹500."
-
-1. The frontend sends the message to the Genie API.
-2. Gemini interprets the user's intent and parameters.
-3. Gemini selects the `search_restaurants` tool.
-4. The MCP server executes the tool with the authenticated user's context.
-5. The commerce backend queries the restaurant database.
-6. Structured results return to Gemini.
-7. Gemini generates a natural-language response.
-8. The frontend displays the results.
+1. The user sends a request through the Next.js frontend.
+2. The frontend communicates with the FastAPI backend.
+3. The Genie API sends the request to Google Gemini.
+4. Gemini interprets the user's intent and selects the appropriate tool.
+5. The MCP client communicates with the MCP server.
+6. The MCP server executes the requested commerce operation.
+7. The backend validates the operation and interacts with PostgreSQL.
+8. Structured results return to the AI orchestration layer.
+9. Gemini generates a conversational response.
+10. The frontend displays the response and relevant results.
 
 ---
 
-## 🔧 MCP Tools
+## 🔌 Model Context Protocol (MCP) Integration
 
-Twiggy Genie provides eight core tools:
+One of Twiggy Genie's core engineering components is its integration with the **Model Context Protocol (MCP)**.
 
-| Tool | Purpose |
+MCP provides a structured way for AI applications to discover and invoke tools instead of depending entirely on manually written conversational responses.
+
+Twiggy Genie exposes eight commerce tools:
+
+| MCP Tool | Responsibility |
 |---|---|
-| `search_restaurants` | Discover restaurants using filters. |
+| `search_restaurants` | Search restaurants using supported filters. |
 | `get_menu` | Retrieve restaurant menus and dishes. |
-| `add_to_cart` | Add selected dishes to the cart. |
-| `view_cart` | View the current user's cart. |
-| `preview_order` | Generate an order preview and confirmation ID. |
+| `add_to_cart` | Add dishes to the user's cart. |
+| `view_cart` | Retrieve current cart contents. |
+| `preview_order` | Validate the cart and generate confirmation. |
 | `place_order` | Place an order using valid confirmation. |
 | `track_order` | Retrieve order status. |
-| `cancel_order` | Cancel an eligible order. |
+| `cancel_order` | Cancel eligible orders. |
 
-**MCP transport:** Streamable HTTP  
-**MCP endpoint:** `/mcp`
+**Transport:** Streamable HTTP  
+**MCP Endpoint:** `/mcp`
+
+### Why MCP?
+
+- Separates AI reasoning from application operations.
+- Provides structured tool interfaces.
+- Makes backend capabilities accessible to compatible MCP clients.
+- Improves modularity and maintainability.
+- Reduces dependence on unstructured AI-generated actions.
 
 ---
 
-## 🛡️ Safety & Validation
+## 🔐 Secure Order Confirmation Workflow
 
-Safety checks are enforced in the backend rather than depending only on AI-generated responses.
+Order placement follows a controlled two-stage process.
 
-| Safeguard | Implementation |
+### Stage 1 — Preview
+
+The backend validates the cart and generates a time-limited confirmation ID.
+
+### Stage 2 — Explicit Confirmation
+
+The user must explicitly approve the order before the placement operation is executed.
+
+### Additional safeguards
+
+| Safeguard | Purpose |
 |---|---|
-| Authentication | JWT-based identity verification |
-| Data isolation | User ownership checks for carts and orders |
-| Dietary restrictions | Backend validation |
-| Allergen restrictions | Backend validation |
-| Order confirmation | Preview confirmation ID |
-| Confirmation expiry | Time-limited confirmation |
-| Cart integrity | Cart fingerprint validation |
-| High-value orders | Additional acknowledgement above ₹2,000 |
-| Order cancellation | Status-based eligibility checks |
+| Confirmation ID | Validates order approval. |
+| Five-minute expiry | Prevents stale confirmations. |
+| Single-use confirmation | Prevents confirmation reuse. |
+| Cart fingerprint | Detects cart modifications after preview. |
+| User ownership | Restricts access to the user's own orders. |
+| High-value acknowledgement | Requires additional approval above ₹2,000. |
 
-The application is designed to prevent invalid order placement and reduce the risk of dietary restriction violations.
+This design keeps critical commerce validation in the backend.
 
 ---
 
 ## 🧰 Technology Stack
 
-| Layer | Technologies |
+| Component | Technology |
 |---|---|
-| Programming Language | Python, TypeScript |
-| AI Model | Google Gemini |
-| AI Integration | Gemini Function Calling |
-| Agent Tool Protocol | Model Context Protocol (MCP) |
+| Programming Languages | Python, TypeScript |
+| Frontend | Next.js 15, React 19 |
+| Styling | Tailwind CSS |
 | Backend | FastAPI |
-| Frontend | Next.js, React |
+| AI Model | Google Gemini |
+| AI Integration | Google Gen AI SDK |
+| Agent Tool Protocol | Model Context Protocol |
 | Database | PostgreSQL |
 | ORM | SQLAlchemy |
-| Authentication | JWT |
-| Backend Hosting | Render |
-| Frontend Hosting | Vercel |
+| Authentication | JWT, Google Identity Services |
+| Voice | Web Speech API |
+| Frontend Deployment | Vercel |
+| Backend Deployment | Render |
 
 ---
 
@@ -224,15 +276,16 @@ Twiggy-Genie/
 ├── frontend/
 │   ├── src/
 │   │   └── app/
-│   ├── package.json
-│   └── ...
+│   │       ├── page.tsx
+│   │       └── GoogleSignInButton.tsx
+│   └── package.json
 │
 ├── ARCHITECTURE.md
-├── README.md
 ├── database_export.json
 ├── render.yaml
 ├── requirements.txt
-└── seed_database.py
+├── seed_database.py
+└── README.md
 ```
 
 ---
@@ -241,10 +294,11 @@ Twiggy-Genie/
 
 ### Prerequisites
 
-- Python 3.11 or later
+- Python 3.11+
 - Node.js and npm
-- PostgreSQL (or a supported local database configuration)
+- PostgreSQL database
 - Google Gemini API key
+- Google OAuth Web Client ID (for Google sign-in)
 
 ### 1. Clone the repository
 
@@ -256,15 +310,13 @@ cd Twiggy-Genie
 
 ### 2. Set up the backend
 
-Create and activate a virtual environment:
-
 ```bash
 python -m venv venv
 ```
 
 Windows:
 
-```bash
+```powershell
 venv\Scripts\activate
 ```
 
@@ -274,11 +326,9 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-### 3. Configure environment variables
+### 3. Configure backend environment
 
-Create a `.env` file using `.env.example` as a reference.
-
-Configure the required values:
+Create a root `.env` file:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
@@ -286,13 +336,14 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 
 DATABASE_URL=your_database_url
 
-JWT_SECRET=your_random_secret
-SIMULATOR_KEY=your_simulator_secret
+JWT_SECRET_KEY=your_random_secret
 
 TWIGGY_MCP_URL=http://127.0.0.1:8000/mcp
+
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
 ```
 
-Never commit your actual `.env` file or API keys.
+Use the exact environment variable names expected by the application code. Never commit real credentials or API keys.
 
 ### 4. Start the backend
 
@@ -300,11 +351,17 @@ Never commit your actual `.env` file or API keys.
 uvicorn app.main:app --reload
 ```
 
-Backend API documentation:
+Backend:
 
-```text
-http://127.0.0.1:8000/docs
-```
+`http://127.0.0.1:8000`
+
+API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+Health check:
+
+`http://127.0.0.1:8000/health`
 
 ### 5. Set up the frontend
 
@@ -312,6 +369,7 @@ Open another terminal:
 
 ```bash
 cd frontend
+
 npm install
 ```
 
@@ -319,9 +377,13 @@ Create `frontend/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_oauth_client_id
 ```
 
-Start the development server:
+Use the same Google OAuth Web Client ID on the frontend and backend.
+
+### 6. Run the frontend
 
 ```bash
 npm run dev
@@ -329,73 +391,98 @@ npm run dev
 
 Open:
 
-```text
-http://localhost:3000
-```
+`http://localhost:3000`
 
 ---
 
-## 🌍 Deployment
+## ☁️ Deployment Architecture
 
-The project uses separate hosting services for the frontend and backend.
+Twiggy Genie uses separate deployment services.
 
-| Component | Platform |
+| Service | Platform |
 |---|---|
 | Frontend | Vercel |
 | Backend | Render |
 | Database | PostgreSQL |
-| AI | Google Gemini |
+| AI Inference | Google Gemini |
 
-The frontend uses `NEXT_PUBLIC_API_URL` to communicate with the deployed backend.
+### Frontend Environment Variables
 
-The backend requires its database connection, Gemini API key, JWT secret, simulator key, and MCP configuration to be set as environment variables.
+```env
+NEXT_PUBLIC_API_URL=your_render_backend_url
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_oauth_client_id
+```
+
+### Backend Environment Variables
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+DATABASE_URL=your_postgresql_database_url
+JWT_SECRET_KEY=your_secret
+TWIGGY_MCP_URL=your_mcp_endpoint
+GOOGLE_CLIENT_ID=your_google_oauth_client_id
+```
+
+Configure secrets through the respective hosting dashboards, not inside source code.
 
 ---
 
-## 🧪 Testing & Evaluation
+## 🧪 Testing & Validation
 
-Important workflows to validate include:
+Important workflows to validate:
 
-- Guest access and user authentication.
-- Restaurant search and menu retrieval.
-- Dietary and allergen restrictions.
-- Cart creation and updates.
-- Order preview and confirmation expiry.
-- Order placement, tracking, and cancellation.
-- MCP tool execution.
-- Frontend-to-backend communication.
+- [ ] Frontend loads successfully.
+- [ ] Backend health check responds successfully.
+- [ ] Guest demo works.
+- [ ] Account registration and login work.
+- [ ] Google sign-in works with configured OAuth credentials.
+- [ ] Restaurant search returns results.
+- [ ] Menu retrieval works.
+- [ ] Voice input works in a supported browser.
+- [ ] Assistant speech output works.
+- [ ] Cart operations work correctly.
+- [ ] Dietary and allergen restrictions are enforced.
+- [ ] Order preview generates a confirmation ID.
+- [ ] Expired and reused confirmation IDs are rejected.
+- [ ] Explicit confirmation is required before placing an order.
+- [ ] High-value order acknowledgement is enforced.
+- [ ] Order tracking and eligible cancellation work.
 
-An extended evaluation should measure task success rate, policy violations, average tool calls, response latency, and model usage cost across representative user intents.
+A successful frontend build does not, by itself, prove that every backend or end-to-end workflow works.
 
 ---
 
-## 🔮 Future Improvements
+## 🔮 Future Scope
 
-- Voice-based food ordering.
-- Improved conversational memory.
-- More personalized restaurant recommendations.
-- Real-time delivery partner integrations.
-- More extensive automated evaluation.
-- Improved observability and production monitoring.
+- Real restaurant and delivery-provider integrations.
+- Payment gateway integration.
+- More advanced conversational memory.
+- Personalized food recommendations.
+- Improved multilingual voice interaction.
+- Automated end-to-end testing.
+- Performance monitoring and observability.
 - Expanded MCP client compatibility.
 
 ---
 
-## 📚 Documentation
+## 📚 Project Resources
 
-- **[Live Application](https://twiggy-genie-z6dq.vercel.app/)**
-- **[GitHub Repository](https://github.com/anujkumardubey152-bot/Twiggy-Genie)**
-- **[Architecture Documentation](./ARCHITECTURE.md)**
+- 🌐 **Live Application:** https://twiggy-genie-z6dq.vercel.app/
+- 💻 **GitHub Repository:** https://github.com/anujkumardubey152-bot/Twiggy-Genie
+- 🏗️ **Architecture Documentation:** [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ---
 
-## 👨‍💻 Project
+## 👨‍💻 About the Project
 
-**Twiggy Genie — AI-Powered Food Ordering Assistant**
+**Twiggy Genie — AI-Powered Conversational Food Discovery & Ordering Assistant**
 
-Built with Python, FastAPI, Google Gemini, MCP, Next.js, and PostgreSQL.
+Built by **Anuj Kumar Dubey**.
 
-The project explores how conversational AI and standardized tool integration can make real-world application workflows more intuitive.
+This project explores the practical application of generative AI, tool calling, MCP integration, backend validation, and full-stack development to build an AI assistant that can perform structured application tasks.
+
+The central engineering goal is to bridge the gap between conversational AI and useful real-world workflows.
 
 <p align="center">
   <strong>🌿 Discover smarter. Eat better. Order with Twiggy Genie.</strong>

@@ -11,3 +11,4 @@ mcp
 google-genai
 python-dotenv
 python-multipart
+google-auth

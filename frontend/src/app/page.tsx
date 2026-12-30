@@ -831,6 +831,8 @@ export default function Home() {
                 Send
               </button>
             </div>
+          </div>
+          <aside className="space-y-5">
             <div className="rounded-2xl border border-white/10 bg-[#192319] p-5">
               <h3 className="mb-3 font-bold">🛒 Live Cart</h3>
               {!cart ? (

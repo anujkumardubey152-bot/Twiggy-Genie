@@ -45,14 +45,15 @@ def migrate_order_confirmation_approvals():
     if not inspector.has_table("order_confirmations"):
         return
     existing = {column["name"] for column in inspector.get_columns("order_confirmations")}
+    timestamp_type = "TIMESTAMP WITH TIME ZONE" if engine.dialect.name == "postgresql" else "DATETIME"
     with engine.begin() as connection:
         if "standard_approved_at" not in existing:
             connection.execute(text(
-                "ALTER TABLE order_confirmations ADD COLUMN standard_approved_at TIMESTAMP WITH TIME ZONE NULL"
+                "ALTER TABLE order_confirmations ADD COLUMN standard_approved_at " + timestamp_type + " NULL"
             ))
         if "high_value_approved_at" not in existing:
             connection.execute(text(
-                "ALTER TABLE order_confirmations ADD COLUMN high_value_approved_at TIMESTAMP WITH TIME ZONE NULL"
+                "ALTER TABLE order_confirmations ADD COLUMN high_value_approved_at " + timestamp_type + " NULL"
             ))
 
 

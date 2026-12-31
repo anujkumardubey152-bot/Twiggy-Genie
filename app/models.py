@@ -162,6 +162,13 @@ class OrderConfirmation(Base):
     expires_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True)
     )
+    # Approval is recorded separately from preview generation.
+    standard_approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    high_value_approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     used_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

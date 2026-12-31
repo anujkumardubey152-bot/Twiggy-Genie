@@ -1,15 +1,19 @@
 from contextlib import asynccontextmanager
-from app.mcp_server import mcp, mcp_app
+from app.mcp_server import (
+    mcp, mcp_app, cart_snapshot, cart_fingerprint, validate_order_cart
+)
 import math
 from typing import Optional
 
 from fastapi import FastAPI, Depends, HTTPException, Query
+from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from app.database import Base, engine, get_db
-from app.models import Restaurant, Dish
+from app.models import Restaurant, Dish, User, Cart, OrderConfirmation
+from app.core.auth import get_current_user
 
 @asynccontextmanager
 async def twiggy_lifespan(app):
@@ -77,6 +81,83 @@ def health():
     return {
         "status": "healthy",
         "service": "twiggy-commerce-api"
+    }
+
+
+class OrderApprovalRequest(BaseModel):
+    approval_type: str
+
+
+@app.post("/api/orders/{confirmation_id}/approve")
+def approve_order_preview(
+    confirmation_id: str,
+    request: OrderApprovalRequest,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    """Record a deliberate approval action from the authenticated web UI.
+
+    Orders above ₹2,000 require two separate calls: standard, then high_value.
+    """
+    if request.approval_type not in {"standard", "high_value"}:
+        raise HTTPException(400, "approval_type must be 'standard' or 'high_value'.")
+
+    confirmation = db.query(OrderConfirmation).filter(
+        OrderConfirmation.id == confirmation_id,
+        OrderConfirmation.user_id == user.id
+    ).with_for_update().first()
+    if confirmation is None:
+        raise HTTPException(404, "Order preview not found.")
+
+    now = datetime.now(timezone.utc)
+    expires = confirmation.expires_at
+    if expires.tzinfo is None:
+        expires = expires.replace(tzinfo=timezone.utc)
+    if confirmation.used_at is not None:
+        raise HTTPException(409, "This order preview has already been used.")
+    if expires <= now:
+        raise HTTPException(410, "Order preview expired. Please preview again.")
+
+    cart = db.query(Cart).filter(
+        Cart.id == confirmation.cart_id,
+        Cart.user_id == user.id,
+        Cart.status == "ACTIVE"
+    ).with_for_update().first()
+    if cart is None:
+        raise HTTPException(409, "The cart is no longer active.")
+
+    try:
+        snapshot, _restaurant = validate_order_cart(db, user, cart)
+    except Exception as exc:
+        raise HTTPException(409, str(getattr(exc, "detail", exc)))
+
+    if cart_fingerprint(snapshot) != confirmation.cart_fingerprint:
+        raise HTTPException(409, "Cart changed after preview. Please preview again.")
+
+    if request.approval_type == "standard":
+        if confirmation.standard_approved_at is not None:
+            raise HTTPException(409, "Standard approval was already recorded.")
+        confirmation.standard_approved_at = now
+    else:
+        if snapshot["subtotal"] <= 2000:
+            raise HTTPException(400, "High-value approval is only used for orders above ₹2,000.")
+        if confirmation.standard_approved_at is None:
+            raise HTTPException(409, "Standard approval must happen first.")
+        if confirmation.high_value_approved_at is not None:
+            raise HTTPException(409, "High-value approval was already recorded.")
+        confirmation.high_value_approved_at = now
+
+    db.commit()
+    return {
+        "success": True,
+        "confirmation_id": confirmation.id,
+        "approval_type": request.approval_type,
+        "standard_approved": confirmation.standard_approved_at is not None,
+        "high_value_approved": confirmation.high_value_approved_at is not None,
+        "ready_to_place": (
+            confirmation.standard_approved_at is not None
+            and (snapshot["subtotal"] <= 2000 or confirmation.high_value_approved_at is not None)
+        )
     }
 
 

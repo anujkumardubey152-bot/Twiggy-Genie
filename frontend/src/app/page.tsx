@@ -114,6 +114,8 @@ export default function Home() {
   const [cart, setCart] = useState<any>(null);
   const [tools, setTools] = useState<string[]>([]);
   const [foodItems, setFoodItems] = useState<FoodItem[]>([]);
+  const [pendingApproval, setPendingApproval] = useState<any>(null);
+  const [approvalBusy, setApprovalBusy] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -333,6 +335,27 @@ export default function Home() {
     window.speechSynthesis.speak(utterance);
   }
 
+  function findOrderPreview(value: any): any {
+    if (!value) return null;
+    if (typeof value === "string") { try { return findOrderPreview(JSON.parse(value)); } catch { return null; } }
+    if (Array.isArray(value)) { for (const item of value) { const found = findOrderPreview(item); if (found) return found; } return null; }
+    if (typeof value !== "object") return null;
+    if (value.confirmation_id && value.requires_user_approval) return value;
+    for (const key of ["structuredContent", "result", "data"]) { const found = findOrderPreview(value[key]); if (found) return found; }
+    return null;
+  }
+
+  async function submitOrderApproval(approvalType: "standard" | "high_value") {
+    if (!pendingApproval || !token || approvalBusy) return;
+    setApprovalBusy(true);
+    setError("");
+    try {
+      const result = await apiPost("/api/orders/" + pendingApproval.confirmation_id + "/approve", { approval_type: approvalType }, token);
+      setPendingApproval((current: any) => current ? { ...current, standard_approved: result.standard_approved, high_value_approved: result.high_value_approved, ready_to_place: result.ready_to_place } : null);
+    } catch (err: any) { setError(err.message || "Could not record order approval."); }
+    finally { setApprovalBusy(false); }
+  }
+
   async function sendMessage() {
     const text = message.trim();
 
@@ -368,6 +391,8 @@ export default function Home() {
       ]);
 
       setTools(data.tool_calls || []);
+      const preview = findOrderPreview(data.tool_results || []);
+      if (preview) setPendingApproval({ ...preview, standard_approved: false, high_value_approved: false, ready_to_place: false });
       setFoodItems(extractFoodItems(data.tool_results || []));
       await refreshCart();
     } catch (err: any) {
@@ -384,6 +409,7 @@ export default function Home() {
     setCart(null);
     setTools([]);
     setFoodItems([]);
+    setPendingApproval(null);
     setPassword("");
     setScreen("home");
   }
@@ -852,6 +878,22 @@ export default function Home() {
                 Refresh cart
               </button>
             </div>
+
+            {pendingApproval && (
+              <div className="rounded-2xl border border-amber-400/40 bg-[#252318] p-5">
+                <h3 className="mb-2 font-bold text-amber-200">🔐 Confirm your order</h3>
+                <p className="text-sm text-gray-300">{pendingApproval.restaurant || "Restaurant"}</p>
+                <p className="mt-1 text-2xl font-bold text-white">₹{pendingApproval.total}</p>
+                <p className="mt-2 text-xs text-gray-400">Review the cart and delivery details in the chat before approving. This approval is tied to this exact cart preview and expires in five minutes.</p>
+                <div className="mt-3 rounded-lg bg-black/20 p-3 text-xs text-gray-300">
+                  <p>Standard approval: {pendingApproval.standard_approved ? "Recorded" : "Required"}</p>
+                  {Number(pendingApproval.total) > 2000 && <p className="mt-1">High-value approval: {pendingApproval.high_value_approved ? "Recorded" : "Required (separate action)"}</p>}
+                </div>
+                {!pendingApproval.standard_approved && <button disabled={approvalBusy} onClick={() => submitOrderApproval("standard")} className="mt-3 w-full rounded-lg bg-[#a5d66d] p-3 font-bold text-[#14200e] disabled:opacity-50">{approvalBusy ? "Recording approval..." : "Approve this order"}</button>}
+                {pendingApproval.standard_approved && Number(pendingApproval.total) > 2000 && !pendingApproval.high_value_approved && <button disabled={approvalBusy} onClick={() => submitOrderApproval("high_value")} className="mt-3 w-full rounded-lg bg-amber-300 p-3 font-bold text-black disabled:opacity-50">{approvalBusy ? "Recording approval..." : "Confirm high-value order separately"}</button>}
+                {pendingApproval.ready_to_place && <p className="mt-3 rounded-lg bg-green-500/10 p-3 text-sm text-green-300">Approvals recorded. Return to chat and tell Twiggy: "Place my approved order."</p>}
+              </div>
+            )}
 
             <div className="rounded-2xl border border-white/10 bg-[#192319] p-5">
               <h3 className="mb-3 font-bold">⚙️ MCP Tool Activity</h3>

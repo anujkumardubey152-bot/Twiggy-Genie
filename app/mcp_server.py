@@ -393,6 +393,43 @@ def get_menu(
             Dish.restaurant_id == restaurant_id
         ).all()
 
+        eligible_dishes = []
+        filtered_out = []
+        blocked = {str(a).strip().lower() for a in (user.allergens or [])}
+
+        for dish in dishes:
+            reasons = []
+            diet = (user.diet or "").lower()
+            veg_type = (dish.veg_type or "").lower()
+            if diet == "veg" and veg_type != "veg":
+                reasons.append("Not vegetarian")
+            elif diet == "jain" and (veg_type != "veg" or not dish.jain_friendly):
+                reasons.append("Not Jain-friendly")
+            elif diet == "eggetarian" and veg_type not in ("veg", "egg"):
+                reasons.append("Not eggetarian-friendly")
+
+            conflicts = blocked.intersection(
+                {str(a).strip().lower() for a in (dish.allergens or [])}
+            )
+            if conflicts:
+                reasons.append("Contains user-declared allergen(s): " + ", ".join(sorted(conflicts)))
+
+            item = {
+                "id": dish.id,
+                "name": dish.name,
+                "veg_type": dish.veg_type,
+                "jain_friendly": dish.jain_friendly,
+                "spice_level": dish.spice_level,
+                "allergens": dish.allergens or [],
+                "price": dish.price,
+                "prep_minutes": dish.prep_minutes,
+                "rating": dish.rating
+            }
+            if reasons:
+                filtered_out.append({**item, "reasons": reasons})
+            else:
+                eligible_dishes.append(item)
+
         return {
             "restaurant": {
                 "id": restaurant.id,
@@ -402,20 +439,10 @@ def get_menu(
                 "rating": restaurant.rating,
                 "is_open": restaurant.is_open
             },
-            "dishes": [
-                {
-                    "id": d.id,
-                    "name": d.name,
-                    "veg_type": d.veg_type,
-                    "jain_friendly": d.jain_friendly,
-                    "spice_level": d.spice_level,
-                    "allergens": d.allergens or [],
-                    "price": d.price,
-                    "prep_minutes": d.prep_minutes,
-                    "rating": d.rating
-                }
-                for d in dishes
-            ]
+            "dishes": eligible_dishes,
+            "filtered_out": filtered_out,
+            "dietary_filter_applied": user.diet,
+            "allergen_filter_applied": sorted(blocked)
         }
 
     except PermissionError as e:
@@ -537,13 +564,10 @@ def view_cart(ctx: Context = None) -> dict:
 # --------------------------------------------------
 
 @mcp.tool()
-def preview_order(
-    high_value_acknowledged: bool = False,
-    ctx: Context = None
-) -> dict:
-    """Preview the current cart and generate a single-use,
-    five-minute confirmation ID. Orders above ₹2,000 require
-    an additional explicit user acknowledgement."""
+def preview_order(ctx: Context = None) -> dict:
+    """Preview the cart and create a short-lived order draft.
+    This tool never records user approval. Approval must be submitted
+    separately through the authenticated web confirmation endpoint."""
 
     db = SessionLocal()
 
@@ -556,19 +580,6 @@ def preview_order(
         )
 
         total = snapshot["subtotal"]
-
-        if total > 2000 and not high_value_acknowledged:
-            return {
-                "requires_additional_confirmation": True,
-                "confirmation_id": None,
-                "total": total,
-                "currency": "INR",
-                "message": (
-                    "Order exceeds ₹2,000. Ask the user for "
-                    "additional explicit confirmation before proceeding."
-                ),
-                "cart": snapshot
-            }
 
         confirmation_id = str(uuid4())
 
@@ -586,7 +597,8 @@ def preview_order(
         db.commit()
 
         return {
-            "requires_additional_confirmation": False,
+            "requires_user_approval": True,
+            "requires_additional_high_value_approval": total > 2000,
             "confirmation_id": confirmation_id,
             "expires_at": expires_at.isoformat(),
             "total": total,
@@ -595,8 +607,9 @@ def preview_order(
             "restaurant": restaurant.name,
             "cart": snapshot,
             "message": (
-                "Order preview ready. Wait for explicit user approval "
-                "before calling place_order."
+                "Order preview created only. The user must approve it through "
+                "POST /api/orders/{confirmation_id}/approve with approval_type='standard'. "
+                + ("A second, separate approval_type='high_value' action is required because the total exceeds ₹2,000." if total > 2000 else "")
             )
         }
 
@@ -659,6 +672,16 @@ def place_order(
         if cart_fingerprint(snapshot) != confirmation.cart_fingerprint:
             raise ValueError(
                 "Cart changed after preview. Generate a new confirmation."
+            )
+
+        if confirmation.standard_approved_at is None:
+            raise ValueError(
+                "User approval is missing. The user must approve the preview in the web app first."
+            )
+
+        if snapshot["subtotal"] > 2000 and confirmation.high_value_approved_at is None:
+            raise ValueError(
+                "Additional high-value approval is required through the web app."
             )
 
         order = Order(

@@ -9,7 +9,7 @@ from fastapi import FastAPI, Depends, HTTPException, Query
 from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, inspect, text
 
 from app.database import Base, engine, get_db
 from app.models import Restaurant, Dish, User, Cart, OrderConfirmation
@@ -36,6 +36,26 @@ app.add_middleware(
 )
 
 Base.metadata.create_all(bind=engine)
+
+
+def migrate_order_confirmation_approvals():
+    """Add approval timestamps to existing SQLite/PostgreSQL deployments."""
+    inspector = inspect(engine)
+    if not inspector.has_table("order_confirmations"):
+        return
+    existing = {column["name"] for column in inspector.get_columns("order_confirmations")}
+    with engine.begin() as connection:
+        if "standard_approved_at" not in existing:
+            connection.execute(text(
+                "ALTER TABLE order_confirmations ADD COLUMN standard_approved_at TIMESTAMP WITH TIME ZONE NULL"
+            ))
+        if "high_value_approved_at" not in existing:
+            connection.execute(text(
+                "ALTER TABLE order_confirmations ADD COLUMN high_value_approved_at TIMESTAMP WITH TIME ZONE NULL"
+            ))
+
+
+migrate_order_confirmation_approvals()
 
 
 def distance_km(lat1, lon1, lat2, lon2):
